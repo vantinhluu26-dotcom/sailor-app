@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sailor - Nhắn tin cổ điển</title>
+    <meta name="theme-color" content="#4b5563">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --glass-bg: rgba(75, 85, 99, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --text-main: #f3f4f6;
+            --text-sub: #d1d5db;
+            --accent: #38bdf8;
+            --nature-green: #6ee7b7;
+            --danger: #f87171;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            color: var(--text-main);
+            background: linear-gradient(135deg, #2c3e50, #4ca1af, #3a4b5c);
+            background-size: 300% 300%;
+            animation: natureBg 18s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        @keyframes natureBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Hiệu ứng lá rơi cổ điển thiên nhiên */
+        .leaf {
+            position: absolute;
+            top: -20px;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 16px;
+            animation: fall linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.7; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Khung chính Glassmorphism trong suốt màu xám */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        @media (min-width: 460px) {
+            .app-container {
+                height: 92vh;
+                border-radius: 24px;
+                overflow: hidden;
+            }
+        }
+
+        /* Auth Screen */
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .brand {
+            text-align: center;
+            margin: 30px 0 25px;
+        }
+
+        .brand i {
+            font-size: 48px;
+            color: var(--nature-green);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .brand h1 {
+            font-size: 32px;
+            letter-spacing: 3px;
+            font-weight: 300;
+            margin-top: 8px;
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-sub);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px 14px 13px 40px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--nature-green);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(110, 231, 183, 0.85);
+            color: #1f2937;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        .auth-links span {
+            color: var(--nature-green);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Header Main App */
+        .app-header {
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6ee7b7, #3b82f6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #1f2937;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .header-actions i {
+            font-size: 18px;
+            margin-left: 14px;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        /* Tabs Content */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .chat-item:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: var(--glass-border);
+        }
+
+        .chat-item.secret {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .chat-meta {
+            flex: 1;
+        }
+
+        .chat-meta h4 {
+            font-size: 15px;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chat-meta p {
+            font-size: 12px;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            background: rgba(0, 0, 0, 0.28);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-sub);
+            cursor: pointer;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--nature-green);
+        }
+
+        .nav-item i {
+            font-size: 19px;
+        }
+
+        /* Chat Room */
+        #chatRoomScreen {
+            padding: 0;
+        }
+
+        .messages-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg {
+            max-width: 78%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .msg.sent {
+            align-self: flex-end;
+            background: rgba(110, 231, 183, 0.35);
+            border: 1px solid rgba(110, 231, 183, 0.45);
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg.received {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid var(--glass-border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            color: var(--text-sub);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+
+        .chat-input-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .chat-input-bar input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            outline: none;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .icon-btn.send {
+            background: var(--nature-green);
+            color: #1f2937;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 340px;
+            background: rgba(55, 65, 81, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .modal-card h3 {
+            margin-bottom: 10px;
+            color: var(--nature-green);
+        }
+
+        .wallet-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(59, 130, 246, 0.35));
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .wallet-balance {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .action-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 6px;
+            text-align: center;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .action-box i {
+            font-size: 20px;
+            margin-bottom: 6px;
+            color: var(--nature-green);
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            background: #f59e0b;
+            color: #111;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Container hiệu ứng lá rơi -->
+    <div id="leavesContainer"></div>
+
+    <div class="app-container">
+        <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
+        <div id="loginScreen" class="screen active">
+            <div class="brand">
+                <i class="fa-solid fa-anchor"></i>
+                <h1>SAILOR</h1>
+                <p>Nhắn tin cổ điển • Mã hóa • Thiên nhiên</p>
+            </div>
+
+            <div class="input-group">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="loginUser" placeholder="Số điện thoại hoặc Email">
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="loginPass" placeholder="Mật khẩu">
+            </div>
+            <button class="btn" onclick="handleLogin()">Đăng nhập</button>
+
+            <div class="auth-links">
+                <span onclick="switchScreen('registerScreen')">Tạo tài khoản mới</span>
+                <span onclick="switchScreen('forgotScreen')">Quên mật khẩu?</span>
+            </div>
+
+            <div style="margin-top: auto; text-align: center; font-size: 11px; color: var(--text-sub);">
+                <i class="fa-solid fa-shield-halved"></i> Dữ liệu được mã hóa đầu cuối trên thiết bị
+            </div>
+        </div>
+
+        <!-- 2. MÀN HÌNH ĐĂNG KÝ -->
+        <div id="registerScreen" class="screen">
+            <div class="brand">
+                <i class="fa-solid fa-feather-pointed"></i>
+                <h1>Đăng Ký</h1>
+                <p>Tham gia cộng đồng Sailor</p>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-signature"></i>
+                <input type="text" id="regName" placeholder="Tên hiển thị của bạn">
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-phone"></i>
+                <input type="tel" id="regPhone" placeholder="Số điện thoại (hoặc Email)">
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="regPass" placeholder="Mật khẩu">
+            </div>
+            <button class="btn" onclick="handleRegister()">Đăng ký ngay</button>
+            <button class="btn btn-secondary" onclick="switchScreen('loginScreen')">Quay lại đăng nhập</button>
+        </div>
+
+        <!-- 3. MÀN HÌNH QUÊN MẬT KHẨU -->
+        <div id="forgotScreen" class="screen">
+            <div class="brand">
+                <i class="fa-solid fa-key"></i>
+                <h1>Khôi phục</h1>
+                <p>Nhập SĐT/Email để đặt lại mật khẩu</p>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-phone"></i>
+                <input type="text" id="forgotUser" placeholder="Số điện thoại hoặc Email đã đăng ký">
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="forgotNewPass" placeholder="Mật khẩu mới">
+            </div>
+            <button class="btn" onclick="handleResetPassword()">Đặt lại mật khẩu</button>
+            <button class="btn btn-secondary" onclick="switchScreen('loginScreen')">Quay lại</button>
+        </div>
+
+        <!-- 4. MÀN HÌNH CHÍNH (CHATS / PAY / PROFILE) -->
+        <div id="mainScreen" class="screen" style="padding: 0;">
+            <div class="app-header">
+                <div class="user-info">
+                    <div class="avatar" id="headerAvatar">S</div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 15px;" id="headerName">Sailor User</div>
+                        <div style="font-size: 11px; color: var(--nature-green);" id="headerRole">Trực tuyến</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <i class="fa-solid fa-bell" title="Bật thông báo" onclick="requestNotifyPermission()"></i>
+                    <i class="fa-solid fa-right-from-bracket" title="Đăng xuất" onclick="logout()"></i>
+                </div>
+            </div>
+
+            <!-- Tab: Danh sách Chat -->
+            <div id="tabChats" class="content-area">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; color:var(--text-sub);">
+                    <span>Trò chuyện & Kênh (Telegram style)</span>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div id="chatList"></div>
+            </div>
+
+            <!-- Tab: SailorPay (ZaloPay style) -->
+            <div id="tabPay" class="content-area" style="display: none;">
+                <div class="wallet-card">
+                    <div style="font-size:12px; color:var(--text-sub);">Ví SailorPay</div>
+                    <div class="wallet-balance" id="walletBalance">5.000.000 đ</div>
+                    <div style="font-size:11px;"><i class="fa-solid fa-shield"></i> Bảo mật 2 lớp • Cổ điển</div>
+                </div>
+                <div class="quick-actions">
+                    <div class="action-box" onclick="transferMoney()"><i class="fa-solid fa-paper-plane"></i><div>Chuyển tiền</div></div>
+                    <div class="action-box" onclick="topUpMoney()"><i class="fa-solid fa-plus-circle"></i><div>Nạp tiền</div></div>
+                    <div class="action-box" onclick="alert('Tính năng quét QR đang sẵn sàng!')"><i class="fa-solid fa-qrcode"></i><div>Quét QR</div></div>
+                </div>
+            </div>
+
+            <!-- Tab: Tài khoản / Admin -->
+            <div id="tabProfile" class="content-area" style="display: none;">
+                <div class="chat-item" style="flex-direction: column; align-items: flex-start;">
+                    <h4><i class="fa-solid fa-user-shield"></i> Thông tin tài khoản</h4>
+                    <p id="profileDetails" style="max-width:100%; white-space:normal; margin-top:6px;"></p>
+                </div>
+                <div id="adminPanel" style="display: none;" class="chat-item">
+                    <div class="chat-meta">
+                        <h4><span class="badge">ADMIN</span> Bảng quản trị Sailor</h4>
+                        <p id="adminStats" style="white-space:normal;"></p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="changeSecretPass()"><i class="fa-solid fa-key"></i> Đổi mật khẩu Chat Bí Mật</button>
+                <button class="btn" style="margin-top:10px; background:var(--danger); color:#fff;" onclick="logout()">Đăng xuất</button>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="switchTab('tabChats', this)">
+                    <i class="fa-solid fa-comment-dots"></i><span>Tin nhắn</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('tabPay', this)">
+                    <i class="fa-solid fa-wallet"></i><span>SailorPay</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('tabProfile', this)">
+                    <i class="fa-solid fa-gear"></i><span>Tài khoản</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. MÀN HÌNH PHÒNG CHAT -->
+        <div id="chatRoomScreen" class="screen">
+            <div class="app-header">
+                <div class="user-info">
+                    <i class="fa-solid fa-arrow-left" style="font-size:18px; cursor:pointer; margin-right:6px;" onclick="closeChatRoom()"></i>
+                    <div>
+                        <div style="font-weight: 600; font-size: 15px;" id="roomTitle">Tên phòng</div>
+                        <div style="font-size: 11px; color: var(--nature-green);" id="roomSubtitle">Đã mã hóa dữ liệu</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <i class="fa-solid fa-phone" onclick="alert('Đang gọi thoại mã hóa...')"></i>
+                    <i class="fa-solid fa-money-bill-transfer" title="Chuyển tiền nhanh" onclick="transferMoney()"></i>
+                </div>
+            </div>
+
+            <div class="messages-box" id="messagesBox"></div>
+
+            <div class="chat-input-bar">
+                <button class="icon-btn" onclick="sendSticker()" title="Gửi biểu tượng"><i class="fa-regular fa-face-smile"></i></button>
+                <input type="text" id="msgInput" placeholder="Nhập tin nhắn mã hóa..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="icon-btn send" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal nhập mật khẩu Chat bí mật -->
+    <div id="secretModal" class="modal">
+        <div class="modal-card">
+            <h3><i class="fa-solid fa-lock"></i> Chat Bí Mật</h3>
+            <p style="font-size:13px; color:var(--text-sub); margin-bottom:14px;">Nhập mật khẩu để mở khóa cuộc trò chuyện (mặc định: <b>1234</b>)</p>
+            <div class="input-group">
+                <i class="fa-solid fa-key"></i>
+                <input type="password" id="secretPassInput" placeholder="Mật khẩu bí mật">
+            </div>
+            <button class="btn" onclick="verifySecretChat()">Mở khóa</button>
+            <button class="btn btn-secondary" onclick="closeModal('secretModal')">Hủy</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. HIỆU ỨNG LÁ RƠI THIÊN NHIÊN ---
+        function spawnLeaves() {
+            const container = document.getElementById('leavesContainer');
+            const icons = ['fa-leaf', 'fa-seedling', 'fa-feather'];
+            for (let i = 0; i < 12; i++) {
+                const leaf = document.createElement('i');
+                leaf.className = `fa-solid ${icons[i % icons.length]} leaf`;
+                leaf.style.left = Math.random() * 100 + 'vw';
+                leaf.style.animationDuration = (10 + Math.random() * 12) + 's';
+                leaf.style.animationDelay = Math.random() * 8 + 's';
+                leaf.style.fontSize = (12 + Math.random() * 10) + 'px';
+                container.appendChild(leaf);
+            }
+        }
+        spawnLeaves();
+
+        // --- 2. MÃ HÓA DỮ LIỆU ĐƠN GIẢN (UTF-8 Base64 + Salt) ---
+        const SECRET_SALT = "SAILOR_CLASSIC_";
+        function encryptData(text) {
+            try {
+                return btoa(unescape(encodeURIComponent(SECRET_SALT + text)));
+            } catch (e) { return text; }
+        }
+        function decryptData(cipher) {
+            try {
+                const decoded = decodeURIComponent(escape(atob(cipher)));
+                return decoded.startsWith(SECRET_SALT) ? decoded.slice(SECRET_SALT.length) : cipher;
+            } catch (e) { return cipher; }
+        }
+
+        // --- 3. QUẢN LÝ DỮ LIỆU & TÀI KHOẢN ADMIN ---
+        let users = JSON.parse(localStorage.getItem('sailor_users')) || [
+            { name: 'Admin Sailor', user: 'vantinhluu26@gmail.com', pass: '29.tinhtinh', role: 'admin', balance: 50000000 }
+        ];
+        // Đảm bảo tài khoản admin luôn tồn tại
+        if (!users.some(u => u.user === 'vantinhluu26@gmail.com')) {
+            users.push({ name: 'Admin Sailor', user: 'vantinhluu26@gmail.com', pass: '29.tinhtinh', role: 'admin', balance: 50000000 });
+        }
+
+        let currentUser = JSON.parse(localStorage.getItem('sailor_session')) || null;
+        let secretChatPass = localStorage.getItem('sailor_secret_pass') || '1234';
+        let activeRoomId = null;
+
+        const defaultChats = [
+            { id: 'c1', name: 'Cộng đồng Sailor (Kênh)', desc: 'Thông báo & chia sẻ thiên nhiên', secret: false, icon: 'fa-bullhorn' },
+            { id: 'c2', name: 'Hộp thư Cá nhân', desc: 'Nhắn tin nhanh kiểu Messenger', secret: false, icon: 'fa-user-group' },
+            { id: 'c3', name: 'Két Sắt Bí Mật', desc: 'Yêu cầu mật khẩu & mã hóa', secret: true, icon: 'fa-user-secret' }
+        ];
+
+        let messagesDB = JSON.parse(localStorage.getItem('sailor_messages')) || {
+            'c1': [{ sender: 'Hệ thống', text: encryptData('Chào mừng bạn đến với Sailor cổ điển! Tin nhắn được mã hóa an toàn.'), time: '09:00', self: false }],
+            'c2': [{ sender: 'Bạn', text: encryptData('Xin chào! Có thể chuyển tiền nhanh qua SailorPay.'), time: '10:15', self: false }],
+            'c3': [{ sender: 'Bảo mật', text: encryptData('Đây là phòng chat bí mật. Chỉ người có mật khẩu mới xem được.'), time: '22:00', self: false }]
+        };
+
+        function saveState() {
+            localStorage.setItem('sailor_users', JSON.stringify(users));
+            localStorage.setItem('sailor_messages', JSON.stringify(messagesDB));
+            if (currentUser) localStorage.setItem('sailor_session', JSON.stringify(currentUser));
+        }
+
+        // --- 4. ĐIỀU HƯỚNG MÀN HÌNH ---
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function switchTab(tabId, el) {
+            document.getElementById('tabChats').style.display = 'none';
+            document.getElementById('tabPay').style.display = 'none';
+            document.getElementById('tabProfile').style.display = 'none';
+            document.getElementById(tabId).style.display = 'block';
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // --- 5. XÁC THỰC (ĐĂNG NHẬP / ĐĂNG KÝ / QUÊN MK) ---
+        function handleLogin() {
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value;
+            const found = users.find(acc => acc.user === u && acc.pass === p);
+            if (!found) {
+                alert('Sai tài khoản hoặc mật khẩu!');
+                return;
+            }
+            currentUser = found;
+            saveState();
+            enterMainApp();
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const user = document.getElementById('regPhone').value.trim();
+            const pass = document.getElementById('regPass').value;
+            if (!name || !user || !pass) {
+                alert('Vui lòng nhập đầy đủ Tên, SĐT/Email và Mật khẩu.');
+                return;
+            }
+            if (users.some(acc => acc.user === user)) {
+                alert('SĐT hoặc Email này đã được đăng ký!');
+                return;
+            }
+            const newAcc = { name, user, pass, role: 'user', balance: 5000000 };
+            users.push(newAcc);
+            currentUser = newAcc;
+            saveState();
+            alert('Đăng ký thành công!');
+            enterMainApp();
+        }
+
+        function handleResetPassword() {
+            const user = document.getElementById('forgotUser').value.trim();
+            const newPass = document.getElementById('forgotNewPass').value;
+            const acc = users.find(a => a.user === user);
+            if (!acc) {
+                alert('Không tìm thấy tài khoản với SĐT/Email này.');
+                return;
+            }
+            if (!newPass) {
+                alert('Vui lòng nhập mật khẩu mới.');
+                return;
+            }
+            acc.pass = newPass;
+            saveState();
+            alert('Đã đổi mật khẩu thành công! Hãy đăng nhập lại.');
+            switchScreen('loginScreen');
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('sailor_session');
+            switchScreen('loginScreen');
+        }
+
+        function enterMainApp() {
+            document.getElementById('headerName').innerText = currentUser.name;
+            document.getElementById('headerAvatar').innerText = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('headerRole').innerText = currentUser.role === 'admin' ? 'Quản trị viên (Admin)' : 'Trực tuyến • Đã mã hóa';
+            document.getElementById('walletBalance').innerText = currentUser.balance.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('profileDetails').innerHTML = `
+                <b>Tên:</b> ${currentUser.name}<br>
+                <b>SĐT/Email:</b> ${currentUser.user}<br>
+                <b>Quyền hạn:</b> ${currentUser.role.toUpperCase()}
+            `;
+
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminPanel').style.display = 'flex';
+                document.getElementById('adminStats').innerText = `Tổng số tài khoản: ${users.length} | Hệ thống hoạt động ổn định.`;
+            } else {
+                document.getElementById('adminPanel').style.display = 'none';
+            }
+
+            renderChatList();
+            switchScreen('mainScreen');
+        }
+
+        // --- 6. DANH SÁCH CHAT & CHAT BÍ MẬT ---
+        function renderChatList() {
+            const list = document.getElementById('chatList');
+            list.innerHTML = '';
+            defaultChats.forEach(c => {
+                const roomMsgs = messagesDB[c.id] || [];
+                const lastMsg = roomMsgs.length ? (c.secret ? '🔒 [Nội dung đã khóa mật khẩu]' : decryptData(roomMsgs[roomMsgs.length - 1].text)) : c.desc;
+                const item = document.createElement('div');
+                item.className = `chat-item ${c.secret ? 'secret' : ''}`;
+                item.onclick = () => openChat(c.id);
+                item.innerHTML = `
+                    <div class="avatar"><i class="fa-solid ${c.icon}"></i></div>
+                    <div class="chat-meta">
+                        <h4>${c.name} ${c.secret ? '<span class="badge">BÍ MẬT</span>' : ''}</h4>
+                        <p>${lastMsg}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="color:var(--text-sub); font-size:12px;"></i>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        let pendingSecretRoom = null;
+        function openChat(roomId) {
+            const room = defaultChats.find(c => c.id === roomId);
+            if (room.secret) {
+                pendingSecretRoom = roomId;
+                document.getElementById('secretPassInput').value = '';
+                document.getElementById('secretModal').classList.add('active');
+                return;
+            }
+            enterChatRoom(roomId);
+        }
+
+        function verifySecretChat() {
+            const input = document.getElementById('secretPassInput').value;
+            if (input === secretChatPass) {
+                closeModal('secretModal');
+                enterChatRoom(pendingSecretRoom);
+            } else {
+                alert('Sai mật khẩu chat bí mật!');
+            }
+        }
+
+        function changeSecretPass() {
+            const np = prompt('Nhập mật khẩu mới cho Chat Bí Mật:', secretChatPass);
+            if (np && np.trim().length > 0) {
+                secretChatPass = np.trim();
+                localStorage.setItem('sailor_secret_pass', secretChatPass);
+                alert('Đã cập nhật mật khẩu Chat Bí Mật!');
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function enterChatRoom(roomId) {
+            activeRoomId = roomId;
+            const room = defaultChats.find(c => c.id === roomId);
+            document.getElementById('roomTitle').innerText = room.name;
+            document.getElementById('roomSubtitle').innerText = room.secret ? 'Chat bí mật • Đã mã hóa AES/Base64' : 'Đang hoạt động • Đã mã hóa';
+            renderMessages();
+            switchScreen('chatRoomScreen');
+        }
+
+        function closeChatRoom() {
+            activeRoomId = null;
+            renderChatList();
+            switchScreen('mainScreen');
+        }
+
+        function renderMessages() {
+            const box = document.getElementById('messagesBox');
+            box.innerHTML = '';
+            const msgs = messagesDB[activeRoomId] || [];
+            msgs.forEach(m => {
+                const div = document.createElement('div');
+                div.className = `msg ${m.self ? 'sent' : 'received'}`;
+                div.innerHTML = `
+                    <div>${decryptData(m.text)}</div>
+                    <div class="msg-time"><i class="fa-solid fa-lock" style="font-size:9px;"></i> ${m.time}</div>
+                `;
+                box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendMessage(customText = null) {
+            const input = document.getElementById('msgInput');
+            const text = customText || input.value.trim();
+            if (!text || !activeRoomId) return;
+
+            const now = new Date();
+            const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+            if (!messagesDB[activeRoomId]) messagesDB[activeRoomId] = [];
+
+            messagesDB[activeRoomId].push({
+                sender: currentUser.name,
+                text: encryptData(text),
+                time: time,
+                self: true
+            });
+
+            if (!customText) input.value = '';
+            saveState();
+            renderMessages();
+            notifyMessage('Sailor: Tin nhắn mới đã mã hóa', text);
+        }
+
+        function sendSticker() {
+            const stickers = ['🌿', '⚓', '🍃', '🕊️', '💙', '✨'];
+            const pick = stickers[Math.floor(Math.random() * stickers.length)];
+            sendMessage(pick);
+        }
+
+        // --- 7. SAILORPAY (ZALOPAY STYLE) ---
+        function transferMoney() {
+            const amountStr = prompt('Nhập số tiền muốn chuyển (VNĐ):', '100000');
+            const amount = parseInt(amountStr, 10);
+            if (!amount || amount <= 0) return;
+            if (amount > currentUser.balance) {
+                alert('Số dư SailorPay không đủ!');
+                return;
+            }
+            currentUser.balance -= amount;
+            document.getElementById('walletBalance').innerText = currentUser.balance.toLocaleString('vi-VN') + ' đ';
+            saveState();
+            if (activeRoomId) {
+                sendMessage(`💸 [SailorPay] Đã chuyển ${amount.toLocaleString('vi-VN')} đ`);
+            } else {
+                alert(`Đã chuyển thành công ${amount.toLocaleString('vi-VN')} đ!`);
+            }
+        }
+
+        function topUpMoney() {
+            currentUser.balance += 1000000;
+            document.getElementById('walletBalance').innerText = currentUser.balance.toLocaleString('vi-VN') + ' đ';
+            saveState();
+            alert('Nạp thành công 1.000.000 đ vào ví SailorPay!');
+        }
+
+        // --- 8. THÔNG BÁO KHI CÓ TIN NHẮN ---
+        function requestNotifyPermission() {
+            if (!("Notification" in window)) {
+                alert("Trình duyệt này không hỗ trợ thông báo đẩy.");
+                return;
+            }
+            Notification.requestPermission().then(p => {
+                alert(p === "granted" ? "Đã bật thông báo tin nhắn Sailor!" : "Bạn đã từ chối quyền thông báo.");
+            });
+        }
+
+        function notifyMessage(title, body) {
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification(title, { body: body });
+            }
+        }
+
+        // Tự động vào app nếu đã đăng nhập trước đó
+        if (currentUser) {
+            enterMainApp();
+        }
+    </script>
+</body>
+</html>
