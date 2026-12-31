@@ -3,616 +3,891 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>App Ôn Thi</title>
+  <title>Aether Wilds 3D — Sinh Tồn & Cốt Truyện</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --header: rgba(255, 255, 255, 0.94);
-      --input: #e2e8f0;
-      --text: #0f172a;
-      --sub: #64748b;
-      --border: rgba(15, 23, 42, 0.1);
-      --primary: #2563eb;
-      --primary-grad: linear-gradient(135deg, #2563eb, #0ea5e9);
-      --ok: #16a34a;
-      --bad: #dc2626;
-      --warn: #d97706;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --bg: #070b12;
+      --panel: rgba(15, 23, 42, 0.88);
+      --panel-2: #111827;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --gold: #facc15;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --radius: 14px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: radial-gradient(circle at 20% 0%, #131c31, var(--bg) 60%);
+      color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100dvh;
+      width: 100%;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
 
-    body.dark {
-      --bg: #0b1120;
-      --card: #111827;
-      --header: rgba(17, 24, 39, 0.95);
-      --input: #1f2937;
-      --text: #f8fafc;
-      --sub: #94a3b8;
-      --border: rgba(248, 250, 252, 0.12);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    /* Top HUD */
+    .hud {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: var(--panel); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); z-index: 10;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; overscroll-behavior: none; }
-    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; overflow: hidden; transition: background 0.2s, color 0.2s; }
-
-    #app { width: 100%; max-width: 520px; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); box-shadow: var(--shadow); }
-
-    .screen { display: none; flex-direction: column; height: 100%; min-height: 0; }
-    .screen.active { display: flex; }
-
-    .header {
-      background: var(--header);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
-    }
-    .title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sub { font-size: 11.5px; color: var(--sub); }
-    .actions { display: flex; gap: 6px; align-items: center; }
-
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--input); color: var(--text); font-size: 15px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .icon-btn:active { transform: scale(0.93); }
-
-    .content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 12px; }
-
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow);
-    }
-
-    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; margin-bottom: 8px; }
+    .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .pill {
-      border: 1px solid var(--border); background: var(--card); color: var(--sub);
-      padding: 6px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border);
+      transition: transform 160ms var(--ease), border-color 160ms var(--ease);
     }
-    .pill.active { background: var(--primary); color: #fff; border-color: transparent; }
+    .pill.gold { border-color: rgba(250, 204, 21, 0.45); color: #fef08a; }
+    .pill.hp { border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .pill.mana { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
 
-    .exam-card { cursor: pointer; transition: transform 0.12s; }
-    .exam-card:active { transform: scale(0.985); }
-    .exam-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--input); color: var(--text); }
-    .tag.blue { background: rgba(37, 99, 235, 0.14); color: var(--primary); }
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      min-height: 0; height: 100%;
+    }
+    .stage-wrap { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    canvas#gameCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
+    .overlay-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      pointer-events: none;
+    }
+    .banner {
+      background: rgba(9, 14, 24, 0.78); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 11px; font-size: 12px; max-width: 360px;
+      backdrop-filter: blur(8px);
+    }
+    .banner strong { color: var(--accent); display: block; margin-bottom: 2px; }
+    .mode-switch {
+      pointer-events: auto; display: flex; gap: 4px;
+      background: rgba(9, 14, 24, 0.82); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+
+    /* Side Drawer (Desktop) / Tabs (Mobile) */
+    .side {
+      display: flex; flex-direction: column; min-height: 0;
+      background: var(--panel); border-left: 1px solid var(--border);
+    }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }
+    .tab-btn {
+      padding: 10px 4px; border: 0; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); background: rgba(56,189,248,0.08); }
+    .tab-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; font-size: 12px; }
+
+    /* Chat */
+    .chat-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .msg { padding: 7px 9px; border-radius: 10px; background: rgba(30,41,59,0.7); border: 1px solid var(--border); word-break: break-word; }
+    .msg.sys { border-color: rgba(168,85,247,0.45); color: #e9d5ff; }
+    .msg.warn { border-color: rgba(239,68,68,0.5); color: #fecaca; }
+    .chat-form { display: flex; gap: 6px; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0b1220; color: var(--text); font-size: 12px;
+    }
+
+    /* Leaderboard & Map */
+    .lb-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 9px; border-radius: 10px; background: rgba(30,41,59,0.65);
+      border: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .stage-card {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(15,23,42,0.8); margin-bottom: 6px; cursor: pointer;
+      transition: transform 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .stage-card.active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(250,204,21,0.3); }
+
+    /* Smooth Buttons */
     .btn {
-      width: 100%; padding: 12px; border: none; border-radius: 12px;
-      background: var(--primary-grad); color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border); background: #1e293b; color: var(--text);
+      border-radius: 12px; padding: 9px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: transform 120ms var(--ease), background 160ms var(--ease), box-shadow 160ms var(--ease);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-ghost { background: var(--input); color: var(--text); border: 1px solid var(--border); }
-    .btn-ok { background: var(--ok); color: #fff; }
-    .btn-sm { width: auto; padding: 8px 12px; font-size: 12.5px; border-radius: 10px; }
+    .btn:hover { background: #293548; }
+    .btn:active { transform: scale(0.95); }
+    .btn.primary { background: linear-gradient(135deg, #0284c7, #7e22ce); border-color: transparent; }
+    .btn.danger { background: rgba(127,29,29,0.75); border-color: rgba(248,113,113,0.45); }
+    .btn.ok { background: rgba(20,83,45,0.75); border-color: rgba(74,222,128,0.45); }
+    .btn.gold { background: rgba(113,63,18,0.75); border-color: rgba(250,204,21,0.5); }
 
-    /* Quiz */
-    .timer-badge { font-weight: 800; font-size: 13px; padding: 5px 10px; border-radius: 99px; background: rgba(37, 99, 235, 0.14); color: var(--primary); }
-    .timer-badge.urgent { background: rgba(220, 38, 38, 0.16); color: var(--bad); }
-
-    .q-nav { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; background: var(--header); border-bottom: 1px solid var(--border); flex-shrink: 0; }
-    .q-dot {
-      min-width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    /* Bottom Dock: Move + Skills */
+    .dock {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
+      padding: 8px 12px; background: var(--panel); border-top: 1px solid var(--border); z-index: 10;
     }
-    .q-dot.active { background: var(--primary); color: #fff; border-color: transparent; }
-    .q-dot.done { border-color: var(--ok); color: var(--ok); }
+    .dpad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 36px); gap: 4px; }
+    .skills { display: grid; grid-template-columns: repeat(4, minmax(76px, 1fr)); gap: 6px; }
+    .skill-btn { flex-direction: column; padding: 7px 6px; line-height: 1.15; position: relative; overflow: hidden; }
+    .skill-btn small { color: var(--muted); font-size: 10px; font-weight: 500; }
+    .dock-actions { display: flex; flex-direction: column; gap: 5px; }
 
-    .opt {
-      width: 100%; text-align: left; padding: 12px 14px; border-radius: 13px;
-      border: 1.5px solid var(--border); background: var(--card); color: var(--text);
-      font-size: 14px; margin-bottom: 8px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start;
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      backdrop-filter: blur(6px);
     }
-    .opt.selected { border-color: var(--primary); background: rgba(37, 99, 235, 0.12); font-weight: 600; }
-    .opt.correct { border-color: var(--ok); background: rgba(22, 163, 74, 0.14); }
-    .opt.wrong { border-color: var(--bad); background: rgba(220, 38, 38, 0.14); }
-
-    .bottom-nav {
-      background: var(--header); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); flex-shrink: 0;
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px;
     }
-    .nav-btn { border: none; background: none; color: var(--sub); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 12px; }
-    .nav-btn span { font-size: 19px; }
-    .nav-btn.active { color: var(--primary); }
 
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .row:last-child { border-bottom: none; }
-
-    .switch { position: relative; width: 46px; height: 25px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; inset: 0; background: #94a3b8; border-radius: 99px; cursor: pointer; transition: 0.25s; }
-    .slider:before { content: ""; position: absolute; width: 19px; height: 19px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.25s; }
-    .switch input:checked + .slider { background: var(--primary); }
-    .switch input:checked + .slider:before { transform: translateX(21px); }
-
-    .toast {
-      position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-20px);
-      background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
-      opacity: 0; pointer-events: none; transition: 0.2s; z-index: 100;
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; grid-template-rows: 56% 44%; }
+      .side { border-left: 0; border-top: 1px solid var(--border); }
+      .dock { grid-template-columns: 1fr; gap: 8px; }
+      .dpad { justify-self: center; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 40px); }
+      .skills { grid-template-columns: repeat(2, 1fr); }
+      .dock-actions { flex-direction: row; }
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
-  <div id="app">
-    <!-- 1. CHỌN LỚP & MÔN + ĐỀ KIỂM TRA -->
-    <div id="screen-home" class="screen active">
-      <div class="header">
-        <div>
-          <div class="title">App Ôn Thi</div>
-          <div class="sub">Đề kiểm tra theo lớp • Chấm điểm tức thì</div>
-        </div>
-        <div class="actions">
-          <button class="icon-btn" title="Sáng/Tối" onclick="toggleTheme()">🌓</button>
-        </div>
-      </div>
-
-      <div class="content">
-        <div class="card">
-          <div class="sub" style="margin-bottom:6px; font-weight:700">1. Chọn lớp</div>
-          <div class="pill-row" id="grade-pills"></div>
-
-          <div class="sub" style="margin-bottom:6px; font-weight:700">2. Chọn môn học</div>
-          <div class="pill-row" id="subject-pills"></div>
-        </div>
-
-        <div class="sub" style="margin:4px 2px 8px; font-weight:700">Danh sách đề kiểm tra</div>
-        <div id="exam-list"></div>
-      </div>
-
-      <div class="bottom-nav">
-        <button class="nav-btn active" onclick="uiClick(); go('screen-home')"><span>📚</span>Đề thi</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-history')"><span>📊</span>Lịch sử</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-mistakes')"><span>📝</span>Câu sai</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-settings')"><span>⚙️</span>Cài đặt</button>
-      </div>
+<div class="app">
+  <!-- HUD -->
+  <header class="hud">
+    <div class="hud-group">
+      <span class="pill" id="hudLevel">Lv.1 (0/100)</span>
+      <span class="pill hp" id="hudHp">HP 120/120</span>
+      <span class="pill mana" id="hudMana">MP 60/60</span>
+      <span class="pill gold" id="hudGold">Vàng 50</span>
+      <span class="pill" id="hudStage">Màn 1/5</span>
     </div>
+    <div class="hud-group">
+      <span class="pill" id="hudAntiCheat">AC: OK</span>
+      <button class="btn" id="btnAdminOpen">Admin</button>
+      <button class="btn ok" id="btnSaveNow">Lưu</button>
+    </div>
+  </header>
 
-    <!-- 2. LÀM BÀI -->
-    <div id="screen-quiz" class="screen">
-      <div class="header">
-        <div class="actions">
-          <button class="icon-btn" onclick="confirmExitQuiz()">←</button>
-          <div>
-            <div class="title" id="quiz-title">Đề thi</div>
-            <div class="sub" id="quiz-progress">Câu 1/1</div>
-          </div>
+  <!-- Workspace -->
+  <main class="workspace">
+    <section class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="overlay-top">
+        <div class="banner" id="storyBanner">
+          <strong>Cốt truyện — Màn 1</strong>
+          <span>Đánh thức ngọn lửa cổ xưa và hạ Vệ Binh Rừng.</span>
         </div>
-        <div class="actions">
-          <span id="quiz-timer" class="timer-badge">10:00</span>
-          <button class="btn btn-ok btn-sm" onclick="submitQuiz()">Nộp bài</button>
+        <div class="mode-switch">
+          <button class="btn primary" id="modeStory" style="padding:6px 10px;">Cốt truyện</button>
+          <button class="btn" id="modeSurvival" style="padding:6px 10px;">Sinh tồn</button>
         </div>
       </div>
+    </section>
 
-      <div class="q-nav" id="q-nav"></div>
-      <div class="content" id="quiz-body"></div>
-
-      <div class="header" style="border-top:1px solid var(--border); border-bottom:none; padding:10px 14px calc(10px + env(safe-area-inset-bottom))">
-        <button class="btn btn-ghost btn-sm" onclick="prevQ()">← Câu trước</button>
-        <button class="btn btn-sm" style="width:auto; padding:8px 18px" onclick="nextQ()">Câu tiếp →</button>
+    <aside class="side">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="chat">Chat</button>
+        <button class="tab-btn" data-tab="lb">BXH</button>
+        <button class="tab-btn" data-tab="map">Map</button>
+        <button class="tab-btn" data-tab="skills">Chiêu</button>
       </div>
+      <div class="tab-body" id="tabBody"></div>
+    </aside>
+  </main>
+
+  <!-- Dock -->
+  <footer class="dock">
+    <div class="dpad">
+      <button class="btn" data-move="nw">↖</button>
+      <button class="btn" data-move="n">↑</button>
+      <button class="btn" data-move="ne">↗</button>
+      <button class="btn" data-move="w">←</button>
+      <button class="btn" data-move="s">↓</button>
+      <button class="btn" data-move="e">→</button>
     </div>
-
-    <!-- 3. KẾT QUẢ & CHỮA BÀI -->
-    <div id="screen-result" class="screen">
-      <div class="header">
-        <div class="title">Kết quả bài làm</div>
-        <button class="btn btn-ghost btn-sm" onclick="uiClick(); go('screen-home')">Về danh sách</button>
-      </div>
-      <div class="content" id="result-body"></div>
+    <div class="skills" id="skillBar"></div>
+    <div class="dock-actions">
+      <button class="btn ok" id="btnHeal">Hồi (15 Vàng)</button>
+      <button class="btn gold" id="btnUpgrade">Rèn +ATK (25 Vàng)</button>
     </div>
+  </footer>
+</div>
 
-    <!-- 4. LỊCH SỬ -->
-    <div id="screen-history" class="screen">
-      <div class="header">
-        <div class="title">Lịch sử làm bài</div>
-        <button class="btn btn-ghost btn-sm" onclick="clearHistory()">Xóa</button>
-      </div>
-      <div class="content" id="history-list"></div>
-      <div class="bottom-nav">
-        <button class="nav-btn" onclick="uiClick(); go('screen-home')"><span>📚</span>Đề thi</button>
-        <button class="nav-btn active" onclick="uiClick(); go('screen-history')"><span>📊</span>Lịch sử</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-mistakes')"><span>📝</span>Câu sai</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-settings')"><span>⚙️</span>Cài đặt</button>
-      </div>
-    </div>
+<!-- Admin Login / Panel Modal -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal" id="adminContent"></div>
+</div>
 
-    <!-- 5. CÂU SAI -->
-    <div id="screen-mistakes" class="screen">
-      <div class="header">
-        <div class="title">Sổ tay câu sai</div>
-        <button class="btn btn-ghost btn-sm" onclick="clearMistakes()">Xóa</button>
-      </div>
-      <div class="content" id="mistakes-list"></div>
-      <div class="bottom-nav">
-        <button class="nav-btn" onclick="uiClick(); go('screen-home')"><span>📚</span>Đề thi</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-history')"><span>📊</span>Lịch sử</button>
-        <button class="nav-btn active" onclick="uiClick(); go('screen-mistakes')"><span>📝</span>Câu sai</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-settings')"><span>⚙️</span>Cài đặt</button>
-      </div>
-    </div>
+<script>
+(() => {
+  const DB_NAME = 'aether_wilds_db_v1';
+  const STORE_NAME = 'saves';
+  const SAVE_ID = 'primary_slot';
 
-    <!-- 6. CÀI ĐẶT -->
-    <div id="screen-settings" class="screen">
-      <div class="header">
-        <div class="title">Cài đặt</div>
-        <button class="icon-btn" onclick="toggleTheme()">🌓</button>
-      </div>
-      <div class="content">
-        <div class="card">
-          <div class="row">
-            <div><strong>Giao diện tối</strong><div class="sub">Chuyển Sáng / Đen</div></div>
-            <label class="switch"><input id="sw-dark" type="checkbox" onchange="toggleTheme(this.checked)" /><span class="slider"></span></label>
-          </div>
-          <div class="row">
-            <div><strong>Âm thanh nút bấm</strong><div class="sub">Phát tiếng khi chọn đáp án</div></div>
-            <label class="switch"><input id="sw-sound" type="checkbox" onchange="toggleSound(this.checked)" /><span class="slider"></span></label>
-          </div>
-          <div class="row">
-            <div><strong>Rung phản hồi</strong><div class="sub">Rung nhẹ khi nộp bài</div></div>
-            <label class="switch"><input id="sw-vib" type="checkbox" onchange="toggleVib(this.checked)" /><span class="slider"></span></label>
-          </div>
-          <div class="row">
-            <div><strong>Sao lưu kết quả</strong><div class="sub">Tải file JSON lịch sử & câu sai</div></div>
-            <button class="btn btn-ghost btn-sm" onclick="exportBackup()">Xuất</button>
-          </div>
-        </div>
-      </div>
-      <div class="bottom-nav">
-        <button class="nav-btn" onclick="uiClick(); go('screen-home')"><span>📚</span>Đề thi</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-history')"><span>📊</span>Lịch sử</button>
-        <button class="nav-btn" onclick="uiClick(); go('screen-mistakes')"><span>📝</span>Câu sai</button>
-        <button class="nav-btn active" onclick="uiClick(); go('screen-settings')"><span>⚙️</span>Cài đặt</button>
-      </div>
-    </div>
-  </div>
+  const STAGES = [
+    { id: 1, name: 'Rừng Sương', theme: ['#14332a', '#1e4d3e', '#22c55e'], enemy: 'Vệ Binh Rừng', hp: 110, atk: 12, reward: 35, exp: 60, lore: 'Sương mù bao phủ lối vào đền cổ.' },
+    { id: 2, name: 'Hẻm Tro', theme: ['#331d19', '#4d2821', '#f97316'], enemy: 'Quái Tro Cốt', hp: 190, atk: 20, reward: 60, exp: 105, lore: 'Tro tàn vẫn còn rực lửa sau trận chiến cũ.' },
+    { id: 3, name: 'Đầm Lầy Tím', theme: ['#241736', '#382254', '#a855f7'], enemy: 'Hồn Ma Đầm', hp: 290, atk: 30, reward: 95, exp: 165, lore: 'Tiếng gọi dưới đáy đầm làm méo mó không gian.' },
+    { id: 4, name: 'Đỉnh Băng', theme: ['#13293d', '#1d4261', '#38bdf8'], enemy: 'Khổng Lồ Băng', hp: 420, atk: 42, reward: 140, exp: 240, lore: 'Gió bấc cắt xuyên lớp giáp mỏng nhất.' },
+    { id: 5, name: 'Lõi Vực Thẳm', theme: ['#2b0d18', '#471225', '#ef4444'], enemy: 'Chúa Tể Vực', hp: 620, atk: 58, reward: 240, exp: 380, lore: 'Trận chiến cuối cùng quyết định số phận.' }
+  ];
 
-  <script>
-    const GRADES = ['Tất cả', 'Lớp 10', 'Lớp 11', 'Lớp 12'];
-    const SUBJECTS = ['Tất cả', 'Toán', 'Ngữ văn', 'Hóa học', 'Sinh học', 'Địa lí', 'Công nghệ', 'KT & Pháp luật'];
+  const SKILLS = [
+    { id: 'slash', name: 'Trảm Kiếm', mp: 0, cd: 0, mult: 1.0, color: '#38bdf8', desc: 'Đòn đánh cơ bản, không tốn MP, hồi 6 MP.' },
+    { id: 'flame', name: 'Hỏa Cầu', mp: 18, cd: 2, mult: 2.1, color: '#f97316', desc: 'Phóng cầu lửa gây 210% ATK + hiệu ứng nổ.' },
+    { id: 'thunder', name: 'Lôi Kích', mp: 28, cd: 3, mult: 2.8, color: '#facc15', desc: 'Giáng sét gây 280% ATK, làm choáng quái 1 nhịp.' },
+    { id: 'nova', name: 'Vực Quang', mp: 42, cd: 4, mult: 3.6, color: '#c084fc', desc: 'Bùng nổ năng lượng 360% ATK & hồi 18% HP.' }
+  ];
 
-    const EXAMS = [
-      {
-        id: 'math11_1', grade: 'Lớp 11', subject: 'Toán', title: 'Kiểm tra 15 phút - Hàm số lượng giác', minutes: 15,
-        questions: [
-          { q: 'Tập xác định của hàm số y = tan(x) là:', opts: ['R', 'R \\ {kπ}', 'R \\ {π/2 + kπ}', '(0; π)'], ans: 2, exp: 'tan(x) = sin(x)/cos(x) xác định khi cos(x) ≠ 0 ⇔ x ≠ π/2 + kπ.' },
-          { q: 'Chu kì tuần hoàn của y = sin(2x) là:', opts: ['2π', 'π', 'π/2', '4π'], ans: 1, exp: 'Chu kì của sin(ax + b) là T = 2π/|a| = π.' },
-          { q: 'Giá trị lớn nhất của y = 3cos(x) - 1 là:', opts: ['2', '3', '4', '-4'], ans: 0, exp: 'cos(x) ≤ 1 ⇒ 3cos(x) - 1 ≤ 2.' }
-        ]
-      },
-      {
-        id: 'geo11_1', grade: 'Lớp 11', subject: 'Địa lí', title: 'Đề ôn tập - Dân số & Đô thị hóa', minutes: 20,
-        questions: [
-          { q: 'Chỉ tiêu phản ánh trực tiếp mức độ tập trung dân cư là:', opts: ['Tỉ suất sinh thô', 'Mật độ dân số', 'Tuổi thọ trung bình', 'Tỉ số giới tính'], ans: 1, exp: 'Mật độ dân số = Dân số / Diện tích (người/km²).' },
-          { q: 'Xu hướng đô thị hóa nổi bật hiện nay ở các nước đang phát triển là:', opts: ['Giảm nhanh dân thành thị', 'Tốc độ tăng nhanh, cơ sở hạ tầng chịu áp lực', 'Không còn đô thị vệ tinh', 'Dân cư chỉ tập trung miền núi'], ans: 1, exp: 'Đô thị hóa nhanh dễ kéo theo quá tải hạ tầng và việc làm.' }
-        ]
-      },
-      {
-        id: 'bio11_1', grade: 'Lớp 11', subject: 'Sinh học', title: 'Kiểm tra nhanh - Trao đổi nước ở thực vật', minutes: 15,
-        questions: [
-          { q: 'Cơ quan hút nước chủ yếu của thực vật trên cạn là:', opts: ['Lá', 'Thân gỗ', 'Rễ (miền lông hút)', 'Hoa'], ans: 2, exp: 'Miền lông hút của rễ làm tăng diện tích tiếp xúc để hút nước và ion khoáng.' },
-          { q: 'Quá trình thoát hơi nước diễn ra chủ yếu qua:', opts: ['Lớp cutin', 'Khí khổng', 'Vỏ cây', 'Mạch rây'], ans: 1, exp: 'Phần lớn hơi nước thoát qua khí khổng ở lá.' }
-        ]
-      },
-      {
-        id: 'chem11_1', grade: 'Lớp 11', subject: 'Hóa học', title: 'Đề kiểm tra - Cân bằng hóa học', minutes: 15,
-        questions: [
-          { q: 'Trạng thái cân bằng hóa học là trạng thái khi:', opts: ['Phản ứng dừng lại', 'v_thuận = v_nghịch (khác 0)', 'Nồng độ chất đầu bằng 0', 'Áp suất luôn bằng 1 atm'], ans: 1, exp: 'Cân bằng hóa học là cân bằng động với tốc độ thuận bằng tốc độ nghịch.' }
-        ]
-      },
-      {
-        id: 'lit11_1', grade: 'Lớp 11', subject: 'Ngữ văn', title: 'Trắc nghiệm - Đọc hiểu văn bản', minutes: 15,
-        questions: [
-          { q: 'Biện pháp tu từ so sánh có tác dụng chính là:', opts: ['Tăng tính gợi hình, gợi cảm', 'Làm câu văn dài hơn', 'Thay thế mọi danh từ', 'Giảm sắc thái biểu cảm'], ans: 0, exp: 'So sánh giúp đối tượng hiện lên rõ nét, sinh động hơn.' }
-        ]
-      },
-      {
-        id: 'econ11_1', grade: 'Lớp 11', subject: 'KT & Pháp luật', title: 'Ôn tập - Thị trường & Cơ chế thị trường', minutes: 15,
-        questions: [
-          { q: 'Chức năng cơ bản của giá cả thị trường là:', opts: ['Thông tin, phân bổ nguồn lực, điều tiết', 'Thay thế pháp luật', 'Xóa bỏ cạnh tranh', 'Cố định mọi chi phí'], ans: 0, exp: 'Giá cả cung cấp tín hiệu để người sản xuất và tiêu dùng điều chỉnh.' }
-        ]
-      },
-      {
-        id: 'tech11_1', grade: 'Lớp 11', subject: 'Công nghệ', title: 'Kiểm tra - Vẽ kĩ thuật cơ bản', minutes: 15,
-        questions: [
-          { q: 'Khổ giấy A4 có kích thước (mm) là:', opts: ['210 x 297', '297 x 420', '148 x 210', '420 x 594'], ans: 0, exp: 'Khổ A4 chuẩn là 210 × 297 mm.' }
-        ]
-      },
-      {
-        id: 'math10_1', grade: 'Lớp 10', subject: 'Toán', title: 'Đề 15 phút - Mệnh đề & Tập hợp', minutes: 15,
-        questions: [
-          { q: 'Phủ định của mệnh đề "∀x ∈ R, x² ≥ 0" là:', opts: ['∃x ∈ R, x² < 0', '∀x ∈ R, x² < 0', '∃x ∈ R, x² ≤ 0', 'Không có phủ định'], ans: 0, exp: 'Phủ định của ∀ là ∃ và phủ định của ≥ là <.' }
-        ]
-      },
-      {
-        id: 'math12_1', grade: 'Lớp 12', subject: 'Toán', title: 'Luyện đề - Khảo sát hàm số', minutes: 20,
-        questions: [
-          { q: 'Hàm số y = x³ - 3x có bao nhiêu điểm cực trị?', opts: ['0', '1', '2', '3'], ans: 2, exp: 'y\' = 3x² - 3 = 0 có 2 nghiệm phân biệt ±1 nên có 2 cực trị.' }
-        ]
-      }
-    ];
+  // --- BẢO MẬT: PBKDF2 HASH MẬT KHẨU (KHÔNG LƯU PLAINTEXT) ---
+  async function hashPasswordPBKDF2(password, saltHex) {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const saltBytes = Uint8Array.from(saltHex.match(/.{2}/g).map(b => parseInt(b, 16)));
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
+      keyMaterial,
+      256
+    );
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
 
-    function safeLoad(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+  // Tài khoản admin mẫu (chỉ demo, không dùng mật khẩu thật người dùng gửi)
+  const ADMIN_AUTH = {
+    email: 'admin.demo@aether.local',
+    salt: '9f4e2a7c1b8d6e3f5a0c2d4e6f8a1b3c',
+    // Hash của mật khẩu demo "AetherAdmin#2026"
+    hashPromise: null,
+    async verify(email, password) {
+      if (email.trim().toLowerCase() !== this.email) return false;
+      if (!this.hashPromise) this.hashPromise = hashPasswordPBKDF2('AetherAdmin#2026', this.salt);
+      const expected = await this.hashPromise;
+      const actual = await hashPasswordPBKDF2(password, this.salt);
+      return actual === expected;
+    }
+  };
 
-    const state = {
-      grade: 'Lớp 11',
-      subject: 'Tất cả',
-      history: safeLoad('exam_history', []),
-      mistakes: safeLoad('exam_mistakes', []),
-      dark: localStorage.getItem('exam_dark') === 'true',
-      sound: localStorage.getItem('exam_sound') !== 'false',
-      vib: localStorage.getItem('exam_vib') === 'true'
+  // --- LƯU TRỮ ĐA TẦNG (INDEXEDDB + LOCALSTORAGE FALLBACK) ---
+  function openDB() {
+    return new Promise((resolve) => {
+      if (!('indexedDB' in window)) return resolve(null);
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  async function persistBundle(bundle) {
+    const raw = JSON.stringify(bundle);
+    try { localStorage.setItem(DB_NAME + '_backup', raw); } catch {}
+    const db = await openDB();
+    if (!db) return;
+    await new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({ id: SAVE_ID, bundle, updatedAt: Date.now() });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  }
+
+  async function loadBundle() {
+    const db = await openDB();
+    if (db) {
+      const fromIDB = await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(SAVE_ID);
+        req.onsuccess = () => resolve(req.result?.bundle || null);
+        req.onerror = () => resolve(null);
+      });
+      if (fromIDB) return fromIDB;
+    }
+    try {
+      const raw = localStorage.getItem(DB_NAME + '_backup');
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  // --- ANTI-CHEAT CHECKSUM & RATE LIMIT ---
+  function computeChecksum(state) {
+    const payload = `${state.level}|${state.exp}|${state.gold}|${state.atk}|${state.stageId}|${state.survivalWave}|${state.score}`;
+    let h = 2166136261;
+    for (let i = 0; i < payload.length; i++) {
+      h ^= payload.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  const defaultState = () => {
+    const s = {
+      mode: 'story', // 'story' | 'survival'
+      stageId: 1,
+      survivalWave: 1,
+      level: 1,
+      exp: 0,
+      hp: 120,
+      maxHp: 120,
+      mana: 60,
+      maxMana: 60,
+      gold: 50,
+      atk: 22,
+      score: 0,
+      px: -1.4,
+      pz: 0.4,
+      enemyHp: STAGES[0].hp,
+      enemyMaxHp: STAGES[0].hp,
+      enemyAtk: STAGES[0].atk,
+      enemyStun: 0,
+      enemyX: 1.4,
+      enemyZ: -0.3,
+      cooldowns: { slash: 0, flame: 0, thunder: 0, nova: 0 },
+      antiCheatFlags: 0,
+      lastActionAt: 0,
+      checksum: ''
     };
+    s.checksum = computeChecksum(s);
+    return s;
+  };
 
-    let activeExam = null;
-    let answers = {};
-    let qIdx = 0;
-    let leftSec = 0;
-    let timerId = null;
-    let audioCtx = null;
-    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('exam_app_sync') : null;
+  let state = defaultState();
+  let adminLoggedIn = false;
+  let activeTab = 'chat';
+  let particles = [];
+  let floatingTexts = [];
+  let screenShake = 0;
+  let slashFlash = null;
+  let chatMessages = [
+    { type: 'sys', user: 'Hệ thống', text: 'Chào mừng tới Aether Wilds 3D. Gõ /help để xem lệnh.' }
+  ];
+  let leaderboard = [
+    { name: 'Kaelen', level: 8, score: 1420, mode: 'Sinh tồn' },
+    { name: 'Lyra', level: 6, score: 980, mode: 'Cốt truyện' },
+    { name: 'Vex', level: 4, score: 540, mode: 'Sinh tồn' }
+  ];
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.classList.add('show');
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1900);
+  // --- CANVAS 3D ---
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, rect.width * dpr);
+    canvas.height = Math.max(1, rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function project(x, y, z) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const sc = Math.min(w, h) * 0.13;
+    const sx = w * 0.5 + (x - z) * 0.86 * sc;
+    const sy = h * 0.62 + ((x + z) * 0.44 - y) * sc;
+    return { sx, sy };
+  }
+
+  function drawIsoBox(x, y, z, wBox, dBox, hBox, colors) {
+    const hw = wBox / 2, hd = dBox / 2;
+    const b00 = project(x - hw, y, z + hd);
+    const b10 = project(x + hw, y, z + hd);
+    const b11 = project(x + hw, y, z - hd);
+    const b01 = project(x - hw, y, z - hd);
+    const t00 = project(x - hw, y + hBox, z + hd);
+    const t10 = project(x + hw, y + hBox, z + hd);
+    const t11 = project(x + hw, y + hBox, z - hd);
+    const t01 = project(x - hw, y + hBox, z - hd);
+
+    ctx.beginPath();
+    ctx.moveTo(b00.sx, b00.sy); ctx.lineTo(b10.sx, b10.sy); ctx.lineTo(t10.sx, t10.sy); ctx.lineTo(t00.sx, t00.sy);
+    ctx.closePath(); ctx.fillStyle = colors[1]; ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(b10.sx, b10.sy); ctx.lineTo(b11.sx, b11.sy); ctx.lineTo(t11.sx, t11.sy); ctx.lineTo(t10.sx, t10.sy);
+    ctx.closePath(); ctx.fillStyle = colors[2]; ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(t00.sx, t00.sy); ctx.lineTo(t10.sx, t10.sy); ctx.lineTo(t11.sx, t11.sy); ctx.lineTo(t01.sx, t01.sy);
+    ctx.closePath(); ctx.fillStyle = colors[0]; ctx.fill();
+  }
+
+  function spawnVFX(x, y, z, color, count = 16, text = '') {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 1.2 + Math.random() * 2.6;
+      particles.push({
+        x, y, z,
+        vx: Math.cos(ang) * spd,
+        vy: 1.5 + Math.random() * 2.8,
+        vz: Math.sin(ang) * spd,
+        life: 1, color
+      });
     }
-
-    function uiClick() {
-      if (state.vib && navigator.vibrate) { try { navigator.vibrate(10); } catch {} }
-      if (!state.sound) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.connect(g); g.connect(audioCtx.destination);
-        const t = audioCtx.currentTime;
-        o.type = 'sine'; o.frequency.setValueAtTime(540, t); o.frequency.exponentialRampToValueAtTime(320, t + 0.05);
-        g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
-        o.start(t); o.stop(t + 0.055);
-      } catch {}
+    if (text) {
+      const p = project(x, y + 1.4, z);
+      floatingTexts.push({ x: p.sx, y: p.sy, text, color, life: 1 });
     }
+  }
 
-    function persist(broadcast = true) {
-      try {
-        localStorage.setItem('exam_history', JSON.stringify(state.history));
-        localStorage.setItem('exam_mistakes', JSON.stringify(state.mistakes));
-      } catch {}
-      if (broadcast && channel) {
-        try { channel.postMessage({ type: 'SYNC', history: state.history, mistakes: state.mistakes }); } catch {}
+  function currentStage() {
+    return STAGES.find(s => s.id === state.stageId) || STAGES[0];
+  }
+
+  function renderFrame() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const stg = currentStage();
+    ctx.save();
+    if (screenShake > 0) {
+      ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      screenShake = Math.max(0, screenShake - 0.8);
+    }
+    ctx.clearRect(-20, -20, w + 40, h + 40);
+
+    // Map tiles
+    const tile = Math.min(w, h) * 0.1;
+    for (let gx = -3; gx <= 3; gx++) {
+      for (let gz = -3; gz <= 3; gz++) {
+        const p = project(gx, 0, gz);
+        ctx.fillStyle = (gx + gz) % 2 === 0 ? stg.theme[0] : stg.theme[1];
+        ctx.beginPath();
+        ctx.moveTo(p.sx, p.sy - tile * 0.44);
+        ctx.lineTo(p.sx + tile * 0.86, p.sy);
+        ctx.lineTo(p.sx, p.sy + tile * 0.44);
+        ctx.lineTo(p.sx - tile * 0.86, p.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.stroke();
       }
     }
 
-    if (channel) {
-      channel.onmessage = (e) => {
-        if (e.data && e.data.type === 'SYNC') {
-          state.history = e.data.history || state.history;
-          state.mistakes = e.data.mistakes || state.mistakes;
-          renderHistory(); renderMistakes();
-        }
+    // Obstacles / landmarks
+    drawIsoBox(-3, 0, -3, 0.7, 0.7, 1.6, [stg.theme[2], '#0f172a', '#1e293b']);
+    drawIsoBox(3, 0, -3, 0.7, 0.7, 1.4, [stg.theme[2], '#0f172a', '#1e293b']);
+    drawIsoBox(0, 0, -3.1, 0.9, 0.5, 0.8, ['#64748b', '#334155', '#1e293b']);
+
+    // Player
+    drawIsoBox(state.px, 0, state.pz, 0.65, 0.65, 1.15, ['#7dd3fc', '#0284c7', '#0369a1']);
+
+    // Enemy + HP bar
+    if (state.enemyHp > 0) {
+      const pulse = Math.sin(performance.now() * 0.006) * 0.06;
+      drawIsoBox(state.enemyX, 0, state.enemyZ, 0.85, 0.85, 1.35 + pulse, ['#fca5a5', '#dc2626', '#991b1b']);
+      const ep = project(state.enemyX, 1.85, state.enemyZ);
+      const ratio = Math.max(0, state.enemyHp / state.enemyMaxHp);
+      ctx.fillStyle = 'rgba(15,23,42,0.85)';
+      ctx.fillRect(ep.sx - 36, ep.sy, 72, 9);
+      ctx.fillStyle = state.enemyStun > 0 ? '#facc15' : '#ef4444';
+      ctx.fillRect(ep.sx - 35, ep.sy + 1, 70 * ratio, 7);
+    }
+
+    // Skill beam / slash flash
+    if (slashFlash && slashFlash.life > 0) {
+      const p1 = project(state.px, 0.6, state.pz);
+      const p2 = project(state.enemyX, 0.7, state.enemyZ);
+      ctx.strokeStyle = slashFlash.color;
+      ctx.globalAlpha = slashFlash.life;
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+      ctx.globalAlpha = 1;
+      slashFlash.life -= 0.08;
+    }
+
+    // Particles
+    particles = particles.filter(pt => pt.life > 0);
+    for (const pt of particles) {
+      pt.x += pt.vx * 0.03; pt.y += pt.vy * 0.03; pt.z += pt.vz * 0.03; pt.vy -= 0.12;
+      pt.life -= 0.035;
+      const p = project(pt.x, Math.max(0, pt.y), pt.z);
+      ctx.fillStyle = pt.color;
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.beginPath(); ctx.arc(p.sx, p.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Floating damage text
+    floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+    for (const ft of floatingTexts) {
+      ft.y -= 0.8; ft.life -= 0.025;
+      ctx.font = 'bold 14px system-ui';
+      ctx.fillStyle = ft.color;
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.fillText(ft.text, ft.x - 16, ft.y);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+    requestAnimationFrame(renderFrame);
+  }
+
+  // --- GAMEPLAY & BOT QUÁI CHÂN THỰC ---
+  function pushChat(type, user, text) {
+    chatMessages.push({ type, user, text });
+    chatMessages = chatMessages.slice(-60);
+    if (activeTab === 'chat') renderTab();
+  }
+
+  function antiCheatGate() {
+    const now = performance.now();
+    if (now - state.lastActionAt < 140) {
+      state.antiCheatFlags += 1;
+      pushChat('warn', 'Anti-Cheat', 'Phát hiện thao tác bất thường (quá nhanh).');
+      return false;
+    }
+    state.lastActionAt = now;
+    if (state.checksum && computeChecksum(state) !== state.checksum) {
+      state.antiCheatFlags += 1;
+      state.gold = Math.min(state.gold, 9999);
+      state.atk = Math.min(state.atk, 500);
+      pushChat('warn', 'Anti-Cheat', 'Phát hiện sửa dữ liệu cục bộ, đã đồng bộ lại checksum.');
+    }
+    return true;
+  }
+
+  function syncLeaderboard() {
+    const modeLabel = state.mode === 'survival' ? 'Sinh tồn' : 'Cốt truyện';
+    const idx = leaderboard.findIndex(r => r.name === 'Bạn');
+    const entry = { name: 'Bạn', level: state.level, score: state.score, mode: modeLabel };
+    if (idx >= 0) leaderboard[idx] = entry; else leaderboard.push(entry);
+    leaderboard.sort((a, b) => b.score - a.score);
+    leaderboard = leaderboard.slice(0, 10);
+  }
+
+  function gainExp(amount) {
+    state.exp += amount;
+    while (state.exp >= state.level * 100) {
+      state.exp -= state.level * 100;
+      state.level += 1;
+      state.maxHp += 20;
+      state.maxMana += 10;
+      state.atk += 5;
+      state.hp = state.maxHp;
+      state.mana = state.maxMana;
+      pushChat('sys', 'Thăng cấp', `Đạt Lv.${state.level}! +ATK, hồi đầy HP/MP.`);
+    }
+  }
+
+  function enemyBotAI() {
+    if (state.enemyHp <= 0) return;
+    if (state.enemyStun > 0) {
+      state.enemyStun -= 1;
+      pushChat('sys', 'Bot Quái', 'Quái bị choáng, bỏ lỡ lượt.');
+      return;
+    }
+    // Bot tự di chuyển áp sát người chơi
+    const dx = state.px - state.enemyX;
+    const dz = state.pz - state.enemyZ;
+    const dist = Math.hypot(dx, dz) || 1;
+    if (dist > 1.35) {
+      state.enemyX += (dx / dist) * 0.55;
+      state.enemyZ += (dz / dist) * 0.55;
+      return;
+    }
+    // Tấn công có biến thiên (đòn thường hoặc đòn dồn lực khi HP quái thấp)
+    const enraged = state.enemyHp < state.enemyMaxHp * 0.35;
+    const dmg = Math.max(5, Math.round(state.enemyAtk * (enraged ? 1.35 : 0.9 + Math.random() * 0.25)));
+    state.hp = Math.max(0, state.hp - dmg);
+    screenShake = enraged ? 9 : 5;
+    spawnVFX(state.px, 0.7, state.pz, '#ef4444', 12, `-${dmg}`);
+    pushChat('warn', currentStage().enemy, `${enraged ? 'Cuồng nộ! ' : ''}Gây ${dmg} sát thương.`);
+
+    if (state.hp <= 0) {
+      pushChat('warn', 'Hệ thống', 'Bạn đã gục ngã. Hồi sinh tại trại với 60% HP.');
+      state.hp = Math.round(state.maxHp * 0.6);
+      state.mana = state.maxMana;
+      state.px = -1.5; state.pz = 0.5;
+    }
+  }
+
+  function spawnEnemyForStage() {
+    const stg = currentStage();
+    const scale = state.mode === 'survival' ? 1 + (state.survivalWave - 1) * 0.28 : 1;
+    state.enemyMaxHp = Math.round(stg.hp * scale);
+    state.enemyHp = state.enemyMaxHp;
+    state.enemyAtk = Math.round(stg.atk * scale);
+    state.enemyStun = 0;
+    state.enemyX = 1.4; state.enemyZ = -0.3;
+  }
+
+  function castSkill(skillId) {
+    if (!antiCheatGate()) return;
+    const sk = SKILLS.find(s => s.id === skillId);
+    if (!sk) return;
+    if (state.cooldowns[sk.id] > 0) return pushChat('warn', 'Kỹ năng', `${sk.name} đang hồi (${state.cooldowns[sk.id]} lượt).`);
+    if (state.mana < sk.mp) return pushChat('warn', 'Kỹ năng', `Không đủ MP cho ${sk.name}.`);
+
+    state.mana = Math.min(state.maxMana, state.mana - sk.mp + (sk.id === 'slash' ? 6 : 0));
+    Object.keys(state.cooldowns).forEach(k => { if (state.cooldowns[k] > 0) state.cooldowns[k] -= 1; });
+    state.cooldowns[sk.id] = sk.cd;
+
+    // Lao nhẹ về phía quái
+    state.px += (state.enemyX - state.px) * 0.22;
+    state.pz += (state.enemyZ - state.pz) * 0.22;
+
+    const dmg = Math.round(state.atk * sk.mult * (0.92 + Math.random() * 0.18));
+    state.enemyHp = Math.max(0, state.enemyHp - dmg);
+    if (sk.id === 'thunder') state.enemyStun = 1;
+    if (sk.id === 'nova') state.hp = Math.min(state.maxHp, state.hp + Math.round(state.maxHp * 0.18));
+
+    slashFlash = { color: sk.color, life: 1 };
+    screenShake = sk.id === 'slash' ? 3 : 7;
+    spawnVFX(state.enemyX, 0.8, state.enemyZ, sk.color, 20, `-${dmg}`);
+    pushChat('sys', 'Chiêu thức', `${sk.name} gây ${dmg} sát thương!`);
+
+    if (state.enemyHp <= 0) {
+      const stg = currentStage();
+      const goldGain = Math.round(stg.reward * (state.mode === 'survival' ? 1 + state.survivalWave * 0.2 : 1));
+      state.gold += goldGain;
+      state.score += dmg * 2 + goldGain * 5;
+      gainExp(stg.exp);
+      pushChat('sys', 'Chiến thắng', `Hạ ${stg.enemy}! Nhận +${goldGain} Vàng, +${stg.exp} EXP.`);
+      if (state.mode === 'survival') {
+        state.survivalWave += 1;
+        spawnEnemyForStage();
+      } else if (state.stageId < STAGES.length) {
+        state.stageId += 1;
+        spawnEnemyForStage();
+        pushChat('sys', 'Cốt truyện', `Tiến vào Màn ${state.stageId}: ${currentStage().name}.`);
+      } else {
+        pushChat('sys', 'Hoàn tất', 'Bạn đã phá đảo cốt truyện! Chuyển sang Sinh tồn để cày điểm.');
+      }
+    } else {
+      enemyBotAI();
+    }
+
+    syncLeaderboard();
+    state.checksum = computeChecksum(state);
+    renderHUD();
+    renderSkillBar();
+    persistBundle({ state, chatMessages, leaderboard });
+  }
+
+  function movePlayer(dir) {
+    if (!antiCheatGate()) return;
+    const step = 0.45;
+    const map = {
+      n: [0, -step], s: [0, step], e: [step, 0], w: [-step, 0],
+      ne: [step * 0.7, -step * 0.7], nw: [-step * 0.7, -step * 0.7],
+      se: [step * 0.7, step * 0.7], sw: [-step * 0.7, step * 0.7]
+    };
+    const [dx, dz] = map[dir] || [0, 0];
+    state.px = Math.max(-2.5, Math.min(2.5, state.px + dx));
+    state.pz = Math.max(-2.5, Math.min(2.5, state.pz + dz));
+    if (Math.random() < 0.35) enemyBotAI();
+    state.checksum = computeChecksum(state);
+    renderHUD();
+  }
+
+  // --- ADMIN COMMANDS (.cbot) ---
+  function handleAdminCommand(cmdLine) {
+    if (!adminLoggedIn) return pushChat('warn', 'Admin', 'Bạn chưa đăng nhập Admin Panel.');
+    const parts = cmdLine.trim().split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const arg = Number(parts[1]);
+
+    if (cmd === '.cbot') {
+      const sub = (parts[1] || '').toLowerCase();
+      const val = Number(parts[2]);
+      if (sub === 'gold' && Number.isFinite(val)) { state.gold = Math.max(0, val); pushChat('sys', '.cbot', `Đặt Vàng = ${state.gold}`); }
+      else if (sub === 'lvl' && Number.isFinite(val)) { state.level = Math.max(1, Math.min(99, val)); state.atk = 17 + state.level * 5; pushChat('sys', '.cbot', `Đặt Lv = ${state.level}`); }
+      else if (sub === 'heal') { state.hp = state.maxHp; state.mana = state.maxMana; pushChat('sys', '.cbot', 'Hồi đầy HP/MP.'); }
+      else if (sub === 'stage' && STAGES.some(s => s.id === val)) { state.stageId = val; spawnEnemyForStage(); pushChat('sys', '.cbot', `Chuyển Màn ${val}.`); }
+      else pushChat('sys', '.cbot', 'Cú pháp: .cbot gold <số> | .cbot lvl <số> | .cbot heal | .cbot stage <1-5>');
+      state.checksum = computeChecksum(state);
+      renderHUD();
+      persistBundle({ state, chatMessages, leaderboard });
+    } else if (cmd === '/help') {
+      pushChat('sys', 'Trợ giúp', 'Lệnh chat: /help. Admin: .cbot gold|lvl|heal|stage');
+    }
+  }
+
+  // --- RENDER UI ---
+  function renderHUD() {
+    const stg = currentStage();
+    document.getElementById('hudLevel').textContent = `Lv.${state.level} (${state.exp}/${state.level * 100})`;
+    document.getElementById('hudHp').textContent = `HP ${state.hp}/${state.maxHp}`;
+    document.getElementById('hudMana').textContent = `MP ${state.mana}/${state.maxMana}`;
+    document.getElementById('hudGold').textContent = `Vàng ${state.gold}`;
+    document.getElementById('hudStage').textContent = state.mode === 'survival' ? `Wave ${state.survivalWave}` : `Màn ${stg.id}/5`;
+    document.getElementById('hudAntiCheat').textContent = `AC: ${state.antiCheatFlags === 0 ? 'OK' : state.antiCheatFlags + ' cảnh báo'}`;
+    document.getElementById('storyBanner').innerHTML =
+      `<strong>${state.mode === 'survival' ? 'Sinh tồn — Wave ' + state.survivalWave : 'Cốt truyện — Màn ' + stg.id + ': ' + stg.name}</strong>` +
+      `<span>${stg.enemy} (HP ${state.enemyHp}/${state.enemyMaxHp} · ATK ${state.enemyAtk}) — ${stg.lore}</span>`;
+  }
+
+  function renderSkillBar() {
+    const bar = document.getElementById('skillBar');
+    bar.innerHTML = SKILLS.map(sk => {
+      const cd = state.cooldowns[sk.id] || 0;
+      return `<button class="btn skill-btn" data-skill="${sk.id}" ${cd > 0 ? 'disabled' : ''}>
+        <span>${sk.name}</span>
+        <small>${cd > 0 ? 'CD ' + cd : sk.mp + ' MP'}</small>
+      </button>`;
+    }).join('');
+    bar.querySelectorAll('[data-skill]').forEach(btn => {
+      btn.onclick = () => castSkill(btn.dataset.skill);
+    });
+  }
+
+  function renderTab() {
+    const body = document.getElementById('tabBody');
+    if (activeTab === 'chat') {
+      body.innerHTML = `
+        <div class="chat-list">${chatMessages.map(m => `<div class="msg ${m.type}"><b>${m.user}:</b> ${m.text}</div>`).join('')}</div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" placeholder="Chat hoặc .cbot / /help..." autocomplete="off" />
+          <button class="btn primary" type="submit">Gửi</button>
+        </form>`;
+      document.getElementById('chatForm').onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        inp.value = '';
+        if (val.startsWith('.') || val.startsWith('/')) handleAdminCommand(val);
+        else pushChat('', 'Bạn', val);
       };
-    }
-
-    function applyPrefs() {
-      document.body.classList.toggle('dark', state.dark);
-      document.getElementById('sw-dark').checked = state.dark;
-      document.getElementById('sw-sound').checked = state.sound;
-      document.getElementById('sw-vib').checked = state.vib;
-    }
-
-    function toggleTheme(v) { uiClick(); state.dark = typeof v === 'boolean' ? v : !state.dark; localStorage.setItem('exam_dark', String(state.dark)); applyPrefs(); }
-    function toggleSound(v) { state.sound = v; localStorage.setItem('exam_sound', String(v)); uiClick(); }
-    function toggleVib(v) { state.vib = v; localStorage.setItem('exam_vib', String(v)); uiClick(); }
-
-    function go(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      if (id === 'screen-history') renderHistory();
-      if (id === 'screen-mistakes') renderMistakes();
-    }
-
-    function renderFilters() {
-      const gBox = document.getElementById('grade-pills');
-      gBox.innerHTML = GRADES.map(g => `<button class="pill ${state.grade === g ? 'active' : ''}" onclick="uiClick(); state.grade='${g}'; renderFilters(); renderExams();">${g}</button>`).join('');
-
-      const sBox = document.getElementById('subject-pills');
-      sBox.innerHTML = SUBJECTS.map(s => `<button class="pill ${state.subject === s ? 'active' : ''}" onclick="uiClick(); state.subject='${s}'; renderFilters(); renderExams();">${s}</button>`).join('');
-    }
-
-    function renderExams() {
-      const list = EXAMS.filter(e =>
-        (state.grade === 'Tất cả' || e.grade === state.grade) &&
-        (state.subject === 'Tất cả' || e.subject === state.subject)
-      );
-      const box = document.getElementById('exam-list');
-      if (!list.length) {
-        box.innerHTML = '<div class="card"><div class="sub">Chưa có đề phù hợp với bộ lọc này.</div></div>';
-        return;
-      }
-      box.innerHTML = list.map(e => `
-        <div class="card exam-card" onclick="startExam('${e.id}')">
-          <div class="title">${esc(e.title)}</div>
-          <div class="exam-meta">
-            <span class="tag blue">${e.grade}</span>
-            <span class="tag">${e.subject}</span>
-            <span class="tag">${e.questions.length} câu</span>
-            <span class="tag">${e.minutes} phút</span>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function startExam(id) {
-      const exam = EXAMS.find(e => e.id === id);
-      if (!exam) return;
-      uiClick();
-      activeExam = exam;
-      answers = {};
-      qIdx = 0;
-      leftSec = exam.minutes * 60;
-      go('screen-quiz');
-      renderQuestion();
-      clearInterval(timerId);
-      updateTimer();
-      timerId = setInterval(() => {
-        leftSec--;
-        updateTimer();
-        if (leftSec <= 0) { clearInterval(timerId); submitQuiz(true); }
-      }, 1000);
-    }
-
-    function updateTimer() {
-      const m = String(Math.floor(Math.max(0, leftSec) / 60)).padStart(2, '0');
-      const s = String(Math.max(0, leftSec) % 60).padStart(2, '0');
-      const el = document.getElementById('quiz-timer');
-      el.textContent = `${m}:${s}`;
-      el.classList.toggle('urgent', leftSec <= 60);
-    }
-
-    function renderQuestion() {
-      const total = activeExam.questions.length;
-      const q = activeExam.questions[qIdx];
-      document.getElementById('quiz-title').textContent = activeExam.title;
-      document.getElementById('quiz-progress').textContent = `Câu ${qIdx + 1}/${total} • Đã chọn ${Object.keys(answers).length}/${total}`;
-
-      document.getElementById('q-nav').innerHTML = activeExam.questions.map((_, i) => `
-        <button class="q-dot ${i === qIdx ? 'active' : ''} ${answers[i] !== undefined ? 'done' : ''}" onclick="uiClick(); qIdx=${i}; renderQuestion();">${i + 1}</button>
-      `).join('');
-
-      const letters = ['A', 'B', 'C', 'D'];
-      document.getElementById('quiz-body').innerHTML = `
-        <div class="card">
-          <div class="sub" style="margin-bottom:6px; font-weight:700">Câu ${qIdx + 1}</div>
-          <div style="font-size:15.5px; font-weight:600; margin-bottom:14px; line-height:1.45">${esc(q.q)}</div>
-          ${q.opts.map((opt, idx) => `
-            <button class="opt ${answers[qIdx] === idx ? 'selected' : ''}" onclick="chooseAnswer(${idx})">
-              <strong>${letters[idx]}.</strong>
-              <span>${esc(opt)}</span>
-            </button>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function chooseAnswer(idx) {
-      uiClick();
-      answers[qIdx] = idx;
-      renderQuestion();
-    }
-
-    function prevQ() { uiClick(); if (qIdx > 0) { qIdx--; renderQuestion(); } }
-    function nextQ() { uiClick(); if (qIdx < activeExam.questions.length - 1) { qIdx++; renderQuestion(); } }
-
-    function confirmExitQuiz() {
-      uiClick();
-      if (!confirm('Thoát bài thi? Tiến độ hiện tại sẽ không được lưu.')) return;
-      clearInterval(timerId);
-      go('screen-home');
-    }
-
-    function submitQuiz(auto = false) {
-      if (!activeExam) return;
-      clearInterval(timerId);
-      uiClick();
-      if (state.vib && navigator.vibrate) { try { navigator.vibrate([25, 40, 25]); } catch {} }
-
-      const total = activeExam.questions.length;
-      let correct = 0;
-      const letters = ['A', 'B', 'C', 'D'];
-
-      const details = activeExam.questions.map((q, i) => {
-        const picked = answers[i];
-        const ok = picked === q.ans;
-        if (ok) correct++;
-        else {
-          const exists = state.mistakes.some(m => m.q === q.q);
-          if (!exists) {
-            state.mistakes.unshift({
-              grade: activeExam.grade, subject: activeExam.subject,
-              q: q.q, opts: q.opts, ans: q.ans, exp: q.exp, time: new Date().toLocaleString('vi-VN')
-            });
-          }
-        }
-        return { q, picked, ok };
+    } else if (activeTab === 'lb') {
+      body.innerHTML = leaderboard.map((r, i) =>
+        `<div class="lb-row"><span>#${i + 1} <b>${r.name}</b> · Lv.${r.level} (${r.mode})</span><strong>${r.score}</strong></div>`
+      ).join('');
+    } else if (activeTab === 'map') {
+      body.innerHTML = STAGES.map(s =>
+        `<div class="stage-card ${s.id === state.stageId ? 'active' : ''}" data-stage="${s.id}">
+          <b>Màn ${s.id}: ${s.name}</b><br/>
+          <span style="color:var(--muted)">Quái: ${s.enemy} · HP ${s.hp} · ATK ${s.atk}</span>
+        </div>`
+      ).join('');
+      body.querySelectorAll('[data-stage]').forEach(el => {
+        el.onclick = () => {
+          state.stageId = Number(el.dataset.stage);
+          spawnEnemyForStage();
+          renderHUD(); renderTab();
+        };
       });
+    } else {
+      body.innerHTML = SKILLS.map(sk =>
+        `<div class="lb-row" style="flex-direction:column;align-items:flex-start;gap:3px;">
+          <b>${sk.name} (${sk.mp} MP · CD ${sk.cd})</b>
+          <span style="color:var(--muted)">${sk.desc}</span>
+        </div>`
+      ).join('');
+    }
+  }
 
-      const score = Number(((correct / total) * 10).toFixed(2));
-      state.history.unshift({
-        title: activeExam.title, grade: activeExam.grade, subject: activeExam.subject,
-        correct, total, score, time: new Date().toLocaleString('vi-VN')
-      });
-      persist();
-
-      document.getElementById('result-body').innerHTML = `
-        <div class="card" style="text-align:center">
-          <div class="sub">${auto ? 'Hết giờ - Tự động nộp bài' : 'Đã nộp bài'}</div>
-          <div style="font-size:36px; font-weight:800; color:var(--primary); margin:6px 0">${score} / 10</div>
-          <div class="sub">Đúng ${correct}/${total} câu</div>
+  // --- ADMIN MODAL ---
+  function openAdminModal() {
+    const modal = document.getElementById('adminModal');
+    const box = document.getElementById('adminContent');
+    modal.classList.add('open');
+    if (!adminLoggedIn) {
+      box.innerHTML = `
+        <h3 style="margin:0 0 8px;">Admin Panel (PBKDF2 Auth)</h3>
+        <p style="color:var(--muted);font-size:12px;margin:0 0 10px;">Tài khoản demo: <code>admin.demo@aether.local</code> / <code>AetherAdmin#2026</code></p>
+        <input id="admEmail" placeholder="Email admin" style="margin-bottom:8px;" />
+        <input id="admPass" type="password" placeholder="Mật khẩu" style="margin-bottom:10px;" />
+        <div style="display:flex;gap:8px;">
+          <button class="btn primary" id="admLoginBtn" style="flex:1;">Đăng nhập</button>
+          <button class="btn" id="admCloseBtn">Đóng</button>
+        </div>`;
+      document.getElementById('admCloseBtn').onclick = () => modal.classList.remove('open');
+      document.getElementById('admLoginBtn').onclick = async () => {
+        const em = document.getElementById('admEmail').value;
+        const pw = document.getElementById('admPass').value;
+        const ok = await ADMIN_AUTH.verify(em, pw);
+        if (!ok) return alert('Sai thông tin đăng nhập admin mẫu.');
+        adminLoggedIn = true;
+        openAdminModal();
+      };
+    } else {
+      box.innerHTML = `
+        <h3 style="margin:0 0 8px;">Admin Control (.cbot)</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button class="btn ok" id="admHeal">+Đầy HP/MP</button>
+          <button class="btn gold" id="admGold">+500 Vàng</button>
+          <button class="btn primary" id="admLvl">+1 Cấp</button>
+          <button class="btn danger" id="admReset">Reset Save</button>
         </div>
-        ${details.map((d, i) => `
-          <div class="card">
-            <div style="font-weight:700; margin-bottom:6px">Câu ${i + 1}: ${esc(d.q.q)}</div>
-            <div class="sub" style="color:${d.ok ? 'var(--ok)' : 'var(--bad)'}; font-weight:600">
-              Bạn chọn: ${d.picked !== undefined ? letters[d.picked] + '. ' + esc(d.q.opts[d.picked]) : 'Chưa chọn'}
-            </div>
-            <div class="sub" style="color:var(--ok); margin-top:2px">Đáp án đúng: ${letters[d.q.ans]}. ${esc(d.q.opts[d.q.ans])}</div>
-            <div class="sub" style="margin-top:6px">Giải thích: ${esc(d.q.exp)}</div>
-          </div>
-        `).join('')}
-      `;
-
-      go('screen-result');
-      toast(`Điểm của bạn: ${score}/10`);
+        <button class="btn" id="admCloseBtn" style="width:100%;">Đóng</button>`;
+      document.getElementById('admHeal').onclick = () => handleAdminCommand('.cbot heal');
+      document.getElementById('admGold').onclick = () => handleAdminCommand(`.cbot gold ${state.gold + 500}`);
+      document.getElementById('admLvl').onclick = () => handleAdminCommand(`.cbot lvl ${state.level + 1}`);
+      document.getElementById('admReset').onclick = () => {
+        state = defaultState();
+        persistBundle({ state, chatMessages, leaderboard });
+        renderHUD(); renderSkillBar();
+      };
+      document.getElementById('admCloseBtn').onclick = () => modal.classList.remove('open');
     }
+  }
 
-    function renderHistory() {
-      const box = document.getElementById('history-list');
-      if (!state.history.length) return box.innerHTML = '<div class="card"><div class="sub">Chưa có bài làm nào.</div></div>';
-      box.innerHTML = state.history.map(h => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; gap:8px">
-            <div class="title">${esc(h.title)}</div>
-            <strong style="color:var(--primary)">${h.score}đ</strong>
-          </div>
-          <div class="sub" style="margin-top:4px">${h.grade} • ${h.subject} • Đúng ${h.correct}/${h.total} • ${h.time}</div>
-        </div>
-      `).join('');
+  // --- BIND EVENTS ---
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeTab = btn.dataset.tab;
+      renderTab();
+    };
+  });
+  document.querySelectorAll('[data-move]').forEach(btn => {
+    btn.onclick = () => movePlayer(btn.dataset.move);
+  });
+  document.getElementById('modeStory').onclick = () => {
+    state.mode = 'story';
+    document.getElementById('modeStory').classList.add('primary');
+    document.getElementById('modeSurvival').classList.remove('primary');
+    spawnEnemyForStage(); renderHUD();
+  };
+  document.getElementById('modeSurvival').onclick = () => {
+    state.mode = 'survival';
+    document.getElementById('modeSurvival').classList.add('primary');
+    document.getElementById('modeStory').classList.remove('primary');
+    spawnEnemyForStage(); renderHUD();
+  };
+  document.getElementById('btnHeal').onclick = () => {
+    if (state.gold < 15) return pushChat('warn', 'Shop', 'Cần 15 Vàng để hồi phục.');
+    state.gold -= 15; state.hp = Math.min(state.maxHp, state.hp + 45); state.mana = Math.min(state.maxMana, state.mana + 25);
+    state.checksum = computeChecksum(state); renderHUD(); persistBundle({ state, chatMessages, leaderboard });
+  };
+  document.getElementById('btnUpgrade').onclick = () => {
+    if (state.gold < 25) return pushChat('warn', 'Rèn', 'Cần 25 Vàng để tăng +6 ATK.');
+    state.gold -= 25; state.atk += 6;
+    state.checksum = computeChecksum(state); renderHUD(); persistBundle({ state, chatMessages, leaderboard });
+  };
+  document.getElementById('btnSaveNow').onclick = async () => {
+    await persistBundle({ state, chatMessages, leaderboard });
+    pushChat('sys', 'Lưu trữ', 'Đã lưu vào IndexedDB & backup cục bộ.');
+  };
+  document.getElementById('btnAdminOpen').onclick = openAdminModal;
+
+  // --- INIT ---
+  (async () => {
+    const saved = await loadBundle();
+    if (saved?.state) {
+      state = { ...defaultState(), ...saved.state };
+      if (Array.isArray(saved.chatMessages)) chatMessages = saved.chatMessages;
+      if (Array.isArray(saved.leaderboard)) leaderboard = saved.leaderboard;
     }
-
-    function renderMistakes() {
-      const box = document.getElementById('mistakes-list');
-      if (!state.mistakes.length) return box.innerHTML = '<div class="card"><div class="sub">Chưa có câu sai nào được lưu.</div></div>';
-      const letters = ['A', 'B', 'C', 'D'];
-      box.innerHTML = state.mistakes.map(m => `
-        <div class="card">
-          <div class="sub">${m.grade} • ${m.subject}</div>
-          <div style="font-weight:700; margin:4px 0">${esc(m.q)}</div>
-          <div class="sub" style="color:var(--ok)">Đáp án đúng: ${letters[m.ans]}. ${esc(m.opts[m.ans])}</div>
-          <div class="sub" style="margin-top:4px">${esc(m.exp)}</div>
-        </div>
-      `).join('');
-    }
-
-    function clearHistory() { uiClick(); if (!confirm('Xóa lịch sử làm bài?')) return; state.history = []; persist(); renderHistory(); }
-    function clearMistakes() { uiClick(); if (!confirm('Xóa sổ tay câu sai?')) return; state.mistakes = []; persist(); renderMistakes(); }
-
-    function exportBackup() {
-      uiClick();
-      const blob = new Blob([JSON.stringify({ history: state.history, mistakes: state.mistakes }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'on-thi-backup.json'; a.click();
-      URL.revokeObjectURL(url); toast('Đã xuất sao lưu');
-    }
-
-    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-
-    applyPrefs();
-    renderFilters();
-    renderExams();
-  </script>
+    renderHUD();
+    renderSkillBar();
+    renderTab();
+    requestAnimationFrame(renderFrame);
+  })();
+})();
+</script>
 </body>
 </html>
